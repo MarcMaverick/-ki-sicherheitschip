@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+
+# Android / Gradle / Kotlin
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# Foundry
+contracts/lib/
+contracts/out/
+contracts/cache/
+
+# Geheimnisse niemals einchecken
+.env
+*.key
+*.pem
+keystore*
+*.jks
