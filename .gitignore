@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+
+# Android / Gradle / Kotlin
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# Foundry
+contracts/lib/
+contracts/out/
+contracts/cache/
+
+# Geheimnisse niemals einchecken
+.env
+*.key
+*.pem
+keystore*
+*.jks
+# KI-Wächter: Prototyp-Kern
+
+Lauffähiger Kern für Schritt 2 des Umsetzungsplans, in Python. Er zeigt die Logik; die Android-App wird später darauf aufgebaut.
+
+## Inhalt
+
+| Datei | Aufgabe |
+|---|---|
+| `guardian.py` | Wächter: bewertet eine Signaturanfrage mit Punktesystem (freigeben unter 30, warnen ab 30, blockieren ab 70) |
+| `signer.py` | Signiert mit ML-DSA-65 (NIST FIPS 204), aber nur nach der Entscheidung des Wächters |
+| `licensing.py` | Lizenz an die Wallet gebunden, mit Ablaufdatum, vom Anbieter mit ML-DSA signiert |
+| `test_prototyp.py` | 14 Tests: Betrugsfälle, harmlose Fälle, Signieren, Lizenz |
+
+## Starten
+
+```
+pip install dilithium-py
+python3 -m unittest -v test_prototyp
+```
+
+## Was der Prototyp kann
+
+- Blockiert bekannte Drainer-Adressen, unbegrenzte Freigaben an neue Verträge, Phishing-Permits und Anfragen, bei denen die Webseite etwas anderes behauptet als die Simulation zeigt
+- Lässt harmlose Überweisungen durch, auch an neue Empfänger bei kleinen Beträgen
+- Signiert blockierte Anfragen nie, auch nicht nach Bestätigung des Nutzers; bei einer Warnung braucht es die Bestätigung
+- Prüft Lizenzen: gültig, abgelaufen, falsche Wallet, manipuliertes Ablaufdatum
+
+## Was noch NICHT gebaut ist
+
+- **Kein trainiertes KI-Modell.** Der Wächter ist ein Regelwerk. `model_score` in `guardian.py` ist der Platz für ein lokales Modell (TFLite/ONNX), das du mit Betrugsdaten trainierst.
+- **Keine Anbindung an echte Wallets.** Die Anfragen sind hier Python-Objekte. Echte Anfragen müssen aus WalletConnect o. Ä. ausgelesen werden, und die Simulation (`simulated_action`) muss eine eigene Komponente liefern.
+- **Schlüssel im Arbeitsspeicher.** In der App gehört der Schlüssel in den Android Keystore/StrongBox.
+- **Die ML-DSA-Bibliothek ist reines Python** und für Tests gedacht, nicht für den Produktivbetrieb. Für die App eine geprüfte Bibliothek wie liboqs oder Bouncy Castle nehmen.
+- **Keine Zahlungsprüfung auf der Blockchain.** `issue_license` darf erst nach bestätigter Zahlung aufgerufen werden; diese Prüfung (Smart Contract oder Zahlungs-Listener) fehlt.
+- **Die Schwellen und Punkte sind Annahmen.** Sie müssen mit den Messwerten aus dem Nutzertest (Schritt 3) eingestellt werden.
+
+## Nächste Schritte
+
+1. Android-Projekt anlegen und `guardian.py` in Kotlin nachbauen (die Tests als Vorlage nehmen)
+2. Anfragen über WalletConnect auslesen
+3. Trainingsdaten aus öffentlich bekannten Betrugsfällen sammeln und das lokale Modell anbinden
+4. Schlüssel und ML-DSA in den geschützten Speicher bzw. eine geprüfte Bibliothek verlegen
